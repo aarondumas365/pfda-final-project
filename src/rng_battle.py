@@ -1,5 +1,6 @@
 import pygame
 import random
+import math
 
 ENEMY_TYPES = [
     ("Skeleton", 1, 22, 5, 1, 0.90, 0.10, 0.10, (255, 255, 255), 1),
@@ -7,6 +8,15 @@ ENEMY_TYPES = [
     ("Orc", 4, 70, 11, 3, 0.80, 0.00, 0.08, (0, 255, 0), 5),
 ]
 UP = {"atk": 2, "mx": 12, "df": 1}
+
+def spawn(w):
+    s = 1 + 0.03 * (w - 1)
+    pool = [e for e in ENEMY_TYPES if w >=e [5]]
+    return [dict(n=e[0], hp=round(e[1] * s), mx=round(e[1] * s), atk=round(e[2] * s),
+            df=round(e[3] * s), col=e[4]) for e in (random.choice(pool) for _ in range (1 + w // 2))] 
+
+def new_game():
+    return dict(w=1, hero=dict(hp=100, mx=100, atk))
 
 def clamp(x, lo, hi):
     return max(lo, min(hi, x))
@@ -42,7 +52,6 @@ class Game:
         self.player = Combatant("Hero", 60, 11, 2, acc=0.92, eva=0.08, crit=0.12, color=(240, 210, 90), potions=3)
         self.queue: list[Combatant] = []
         self.enemy: Combatant | None = None
-        self.rewards: list[tuple[str, callable]] = []
         self.rng = random.Random()
         self.start_wave()
 
