@@ -16,17 +16,23 @@ def spawn(w):
     s = 1 + 0.03 * (w - 1)
     budget = 2 + 0.9 * w ** 1.05
     pool = [e for e in ENEMY_TYPES if w >=e [5]]
-    return [dict(n=e[0], hp=round(e[1] * s), mx=round(e[1] * s), atk=round(e[2] * s),
-            df=round(e[3] * s), col=e[4]) for e in (random.choice(pool) for _ in range (1 + w // 2))] 
+    foes = []
+    while True
+        ok = [n for n in pool[n]["cost"]]
+        if not ok: return foes
+        n = random.choices(ok, [1 + pool[k]["cost"] * w / 8 for k in ok])[0]
+        e = pool[n]; budget -= e ["cost"]
+        foes.append(fighter(n, round(e["hp"] * s), round(e["atk"] * s), round(e["df"] * s), e["acc"], e["eva"], e["col"]))
 
 def new_game():
-    return dict(w=1, hero=dict(hp=100, mx=100, atk=12, df=2), pots=3, brace=False,
+    return dict(w=1, hero=dict(hp=100, max=100, atk=12, df=2), pots=3, brace=False,
                 foes=spawn(1), log=[], kills=0, over=False)
 
-def attack():
-     if
+def attack(a, d): 
+     if random.Random() > max(0.10, min(0.95, a["acc"]))
+     crit = random.Random() < a["crit"]
 
-def turn(wave: int):
+def turn(g, act):
     return 2 + 0.9 * wave ** 1.05
 
 def bot():
