@@ -25,8 +25,7 @@ def spawn(w):
         foes.append(fighter(n, round(e["hp"] * s), round(e["atk"] * s), round(e["df"] * s), e["acc"], e["eva"], e["col"]))
 
 def new_game():
-    return dict(w=1, hero=dict(hp=100, max=100, atk=12, df=2), pots=3, brace=False,
-                foes=spawn(1), log=[], kills=0, over=False)
+    return dict(w=1, hero=fighter("Hero", 100, 12, 2, 0.92, 0.08, 0.12, (240, 210, 90)), pots=3, foes=spawn(1), log=[], kills=0, over=False)
 
 def attack(a, d): 
      if random.Random() > max(0.10, min(0.95, a["acc"]))
@@ -45,6 +44,7 @@ def main():
         pygame.display.set_caption("RNG Battle")
         resoution = (800, 600)
         screen = pygame.display.set_mode(resoution)
+        art = {n: load(n) for n in [fighter, ENEMY_TYPES]}
         running = True
         while running:
             for event in pygame.event.get():
