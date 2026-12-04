@@ -12,7 +12,7 @@ UPGRADES = {"attack": 2, "max_hp": 12, "defense": 1}
 
 CRIT_MULTIPLIER = 1.75
 POTION_HEAL = 0.35
-WAVE_CLEAR = 0.40
+WAVE_CLEAR_HEAL = 0.40
 ENEMY_DEFEND_BELOW =  0.40
 ENEMY_DEFEND_CHANCE = 0.25
 
@@ -67,7 +67,16 @@ def drink_potion(game):
     game["log"].append("Hero drinks a potion")
     return True
 
-def turn(g, act):
+def start_next_wave(game):
+    hero = game["hero"]
+    game["wave"] += 1
+
+    stat = random.choice(list(UPGRADES))
+    hero[stat] += UPGRADES[stat]
+    hero["hp"] = min(hero["max_hp"], hero["hp"] + round(hero["max_hp"] * WAVE_CLEAR_HEAL))
+
+    game["enemies"] = spawn(game["wave"])
+    game["log"].append(f"Wave {game['wave']}! (+{UPGRADES[stat]} {stat})")
     
 
 # def bot():
