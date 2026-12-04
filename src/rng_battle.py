@@ -58,10 +58,19 @@ def attack(attacker, target):
     verb = "CRITS" if is_crit else "hits"
     return f"{attacker['name']} {verb} {target['name']} for {damage}"
 
+def drink_potion(game):
+    hero = game
+    if game["potions"] < 1 or hero["hp"] == hero["max_hp"]:
+        return False
+    game["potions"] -= 1
+    hero["hp"] = min(hero["max_hp"], hero["hp"] + round(hero["max_hp"] * POTION_HEAL))
+    game["log"].append("Hero drinks a potion")
+    return True
+
 def turn(g, act):
     
 
-def bot():
+# def bot():
     g = new_game()
     while not g["over"]: turn(g, "heal" if g["hero"]["hp"] < 30 and g["pots"] else "attack")
     return g["w"]
