@@ -8,7 +8,13 @@ ENEMY_TYPES = {
     "Wizard": dict(cost=3, hp=26, atk=12, df=1, acc=0.95, eva=0.15, crit=0.15, col=(0, 0, 255), wave=3),
     "Orc":  dict(cost=4, hp=70, atk=11, df=3, acc=0.80, eva=0.00, crit=0.08, col=(0, 255, 0), wave=5),
 }
-UP = {"atk": 2, "mx": 12, "df": 1}
+UPGRADES = {"attack": 2, "max_hp": 12, "defense": 1}
+
+CRIT_MULTIPLIER = 1.75
+POTION_HEAL = 0.35
+WAVE_CLEAR = 0.40
+ENEMY_DEFEND_BELOW =  0.40
+ENEMY_DEFEND_CHANCE = 0.25
 
 def fighter(name, hp, atk, df, acc, eva, crit, col):
     return dict(name=name, hp=hp, atk=atk, df=df, acc=acc, eva=eva, crit=crit, col=col, brace=False)
