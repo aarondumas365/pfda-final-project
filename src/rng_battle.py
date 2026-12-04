@@ -25,15 +25,38 @@ def spawn(wave):
     available = {name: stats for name, stats in ENEMY_TYPES.items()
                 if stats["first_wave"] <= wave}
 
+    enemies = []
+    while True:
+        affordable = [name for name in available if available[name]["cost"] <= budget]
+        if not affordable:
+            return enemies
+
+        weights = [1 + available[name]["cost"] * wave / 8 for name in affordable]
+        name = random.choices(affordable, weights)[0]
+        stats = available[name]
+        budget -= stats["cost"]
+
 def new_game():
     return dict(w=1, hero=fighter("Hero", 100, 12, 2, 0.92, 0.08, 0.12, (240, 210, 90)), pots=3, foes=spawn(1), log=[], kills=0, over=False)
 
-def attack(a, d): 
-     if random.Random() > max(0.10, min(0.95, a["acc"] - d["eva"])):
-         return f"{a['name']} misses"
-     crit = random.Random() < a["crit"]
-     dmg = max(0, d["hp"] - dmg)
-     return f"{a['name']}{'CRITS' if crit else 'hits'}{d['name']} for {dmg}"
+def attack(attacker, target):
+    hit_chance = max(0.10, min(0.95, attacker["accuracy"] - target["evasion"]))
+    if random.random() > hit_chance:
+        return f"{attacker['name']} misses"
+
+    is_crit = random.random() < attacker["crit"]
+    damage = attacker["attack"] * random.uniform(0.8, 1.2)
+
+    if is_crit:
+        damage *= CRIT_MULTIPLIER
+
+    armor = target["defense"] * (2 if target["defending"] else 1)
+    damage = max(a, round(damage - armor))
+
+    target["hp"] = max(0, target["hp"] - damage)
+
+    verb = "CRITS" if is_crit else "hits"
+    return f"{attacker['name']} {verb} {target['name']} for {damage}"
 
 def turn(g, act):
     
