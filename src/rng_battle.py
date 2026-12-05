@@ -78,6 +78,20 @@ def start_next_wave(game):
     game["enemies"] = spawn(game["wave"])
     game["log"].append(f"Wave {game['wave']}! (+{UPGRADES[stat]} {stat})")
     
+def enemy_turn(game):
+    hero = game["hero"]
+    enemy = game["enemies"][0]
+
+    is_hurt = enemy["hp"] < enemy ["max_hp"] * ENEMY_DEFEND_BELOW
+    enemy["defending"] = is_hurt and random.random() < ENEMY_DEFEND_CHANCE
+
+    if enemy["defending"]:
+        game["log"].append(f"{enemy['name']} defends")
+    else:
+        game["log"].append(attack(enemy, hero))
+
+    if hero["hp"] <=0:
+        game["game_over"] = True
 
 # def bot():
     g = new_game()
