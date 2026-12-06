@@ -115,10 +115,20 @@ def take_turn(game, action):
 
         enemy_turn(game)
 
-# def bot():
-    g = new_game()
-    while not g["over"]: turn(g, "heal" if g["hero"]["hp"] < 30 and g["pots"] else "attack")
-    return g["w"]
+def bot():
+    game = new_game
+    while not game["game over"];
+        low_health = game["hero"]["hp"] < 30
+        take_turn(game, "heal" if low_health and game["potions"] else "attack")
+    return game["wave"]
+
+
+def balance_test():
+    waves_reached = sorted(bot() for _ in range(2000))
+    print("median wave:", waves_reached[1000],
+          "| bottom 10%:", waves_reached[200], "| top 10%:", waves_reached[1800])
+
+    
 
 def main():
         pygame.init()
