@@ -201,13 +201,14 @@ def main():
             draw_text(screen, font, f"[1] Attack  [2] Defend  [3] Heal ({game['potions']})   "
                                 f"ATK {hero['attack']}  DEF {hero['defense']}  "
                                 f"HP {hero['hp']}/{hero['max_hp']}", (20, 43))
-        for line_number, message in enumerate(game["log"][-6:]):
-            draw_text(screen, font, message, (20, 430 + line_number * 24))
-        if game["game_over"]:
-            draw_text(screen, font, "YOU FELL - press R to restart", (270, 300))
+            for line_number, message in enumerate(game["log"][-6:]):
+                draw_text(screen, font, message, (20, 430 + line_number * 24))
+            if game["game_over"]:
+                draw_text(screen, font, "YOU FELL - press R to restart", (270, 300))
 
-        pygame.display.flip()
-        clock.tick(60)
+            pygame.display.flip()
+            clock.tick(60)
+            
         pygame.quit()
 
 
