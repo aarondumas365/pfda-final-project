@@ -179,12 +179,13 @@ def main():
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
-                if event.type == pygame.K_ESCAPE:
-                    return
-                if game["game_over"] and event.key == pygame.K_r:
-                    game = new_game()
-                elif not game["game_over"] and event.key in keys_to_actions:
-                    take_turn(game, keys_to_actions[event.key])
+                elif event.type == pygame.KEYDOWN:
+                    if event.type == pygame.K_ESCAPE:
+                        return
+                    elif game["game_over"] and event.key == pygame.K_r:
+                        game = new_game()
+                    elif not game["game_over"] and event.key in keys_to_actions:
+                        take_turn(game, keys_to_actions[event.key])
             hero = game["hero"]
             enemy = game["enemies"][0]
             screen.fill((14, 15, 20))
@@ -196,7 +197,7 @@ def main():
             draw_text(screen, font, f"[1] Attack  [2] Defend  [3] Heal ({game['potions']})   "
                                 f"ATK {hero['attack']}  DEF {hero['defense']}  "
                                 f"HP {hero['hp']}/{hero['max_hp']}", (20, 43))
-        for line_number, message in enumerate(game["log"][-6:]):    # last 6 messages
+        for line_number, message in enumerate(game["log"][-6:]):
             draw_text(screen, font, message, (20, 430 + line_number * 24))
         if game["game_over"]:
             draw_text(screen, font, "YOU FELL - press R to restart", (270, 300))
