@@ -93,6 +93,28 @@ def enemy_turn(game):
     if hero["hp"] <=0:
         game["game_over"] = True
 
+
+def take_turn(game, action):
+    hero = game["hero"]
+    enemy = game["enemies"][0]
+    hero["defending"] = (action == "defend")
+
+    if action == "heal":
+        if not drink_potion(game):
+            return
+
+    elif action == "attack":
+        game["log"].append(attack(hero, enemy))
+        if enemy["hp"] <=0:
+            game["enemies"].pop(0)
+            game["kills"] += 1
+            game["log"].append(f"{enemy["name"]} defeated")
+            if not game["enemies"]:
+                start_next_wave(game)
+            return
+
+        enemy_turn(game)
+
 # def bot():
     g = new_game()
     while not g["over"]: turn(g, "heal" if g["hero"]["hp"] < 30 and g["pots"] else "attack")
