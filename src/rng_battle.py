@@ -17,7 +17,7 @@ ENEMY_DEFEND_BELOW =  0.40
 ENEMY_DEFEND_CHANCE = 0.25
 
 def fighter(name, hp, attack, defense, accuracy, evasion, crit, color):
-    return dict(name=name, hp=hp, attack=attack, defense=defense, accuracy=accuracy, evasion=evasion, crit=crit, color=color, brace=False)
+    return dict(name=name, hp=hp, max_hp=hp, attack=attack, defense=defense, accuracy=accuracy, evasion=evasion, crit=crit, color=color, defending=False)
 
 def spawn(wave):
     stat_scale = 1 + 0.03 * (wave - 1)
@@ -37,7 +37,8 @@ def spawn(wave):
         budget -= stats["cost"]
 
 def new_game():
-    return dict(w=1, hero=fighter("Hero", 100, 12, 2, 0.92, 0.08, 0.12, (240, 210, 90)), pots=3, foes=spawn(1), log=[], kills=0, over=False)
+    hero = fighter("Hero", 100, 12, 2, 0.92, 0.08, 0.12, (240, 210, 90))
+    return dict(wave=1, hero=hero, potions=3, enemies=spawn(1), log=[], kills=0, game_over=False)
 
 def attack(attacker, target):
     hit_chance = max(0.10, min(0.95, attacker["accuracy"] - target["evasion"]))
