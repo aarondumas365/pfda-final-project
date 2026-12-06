@@ -139,11 +139,18 @@ HERO_POSITION = (100, 130)
 ENEMY_POSITION = (540, 130)
 
 def load_sprite(name):
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "character_sprites", f"{name.lower()}.png")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", f"{name.lower()}.png")
     try:
         image = pygame.image.load(path).convert_alpha()
         return pygame.transform.scale(image, SPRITE_SIZE)
     except (FileNotFoundError, pygame.error):
+        return None
+
+def load_background():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "background.png")
+    try:
+        return pygame.transform.scale(pygame.image.load(path).convert(), (800, 600))
+    except (FileNotFoundError, pygame.error) as error:
         return None
 
 def draw_fighter(screen, fighter, sprites, position):
@@ -176,6 +183,7 @@ def main():
         screen = pygame.display.set_mode(resoution)
         clock = pygame.time.Clock()
         font = pygame.font.SysFont(None, 28)
+        scene = load_background()
 
         sprites = {name: load_sprite(name) for name in ["Hero", *ENEMY_TYPES]}
         keys_to_actions = {pygame.K_1: "attack", pygame.K_2: "defend", pygame.K_3: "heal"}
@@ -195,6 +203,8 @@ def main():
             hero = game["hero"]
             enemy = game["enemies"][0]
             screen.fill((14, 15, 20))
+            if scene:
+                screen.blit(scene, (0,0))
             draw_fighter(screen, hero, sprites, HERO_POSITION)
             draw_fighter(screen, enemy, sprites, ENEMY_POSITION)
 
