@@ -1,6 +1,7 @@
 import pygame
 import random
 import math
+import os
 import sys
 
 ENEMY_TYPES = { 
@@ -138,8 +139,9 @@ HERO_POSITION = (100, 130)
 ENEMY_POSITION = (540, 130)
 
 def load_sprite(name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "character_sprites", f"{name.lower()}.png")
     try:
-        image = pygame.image.load(f"art/{name.lower()}.png").convert_alpha()
+        image = pygame.image.load(path).convert_alpha()
         return pygame.transform.scale(image, SPRITE_SIZE)
     except (FileNotFoundError, pygame.error):
         return None
