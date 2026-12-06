@@ -4,9 +4,9 @@ import math
 import sys
 
 ENEMY_TYPES = { 
-    "Skeleton": dict(cost=1, hp=22, atk=5, df=1, acc=0.90, eva=0.10, crit=0.10, col=(255, 255, 255), wave=1),
-    "Wizard": dict(cost=3, hp=26, atk=12, df=1, acc=0.95, eva=0.15, crit=0.15, col=(0, 0, 255), wave=3),
-    "Orc":  dict(cost=4, hp=70, atk=11, df=3, acc=0.80, eva=0.00, crit=0.08, col=(0, 255, 0), wave=5),
+    "Skeleton": dict(cost=1, hp=22, attack=5, defense=1, accuracy=0.90, evasion=0.10, crit=0.10, color=(255, 255, 255), wave=1),
+    "Wizard": dict(cost=3, hp=26, attack=12, defense=1, accuracy=0.95, evasion=0.15, crit=0.15, color=(0, 0, 255), wave=3),
+    "Orc":  dict(cost=4, hp=70, attack=11, defense=3, accuracy=0.80, evasion=0.00, crit=0.08, color=(0, 255, 0), wave=5),
 }
 UPGRADES = {"attack": 2, "max_hp": 12, "defense": 1}
 
@@ -16,8 +16,8 @@ WAVE_CLEAR_HEAL = 0.40
 ENEMY_DEFEND_BELOW =  0.40
 ENEMY_DEFEND_CHANCE = 0.25
 
-def fighter(name, hp, atk, df, acc, eva, crit, col):
-    return dict(name=name, hp=hp, atk=atk, df=df, acc=acc, eva=eva, crit=crit, col=col, brace=False)
+def fighter(name, hp, attack, defense, accuracy, evasion, crit, color):
+    return dict(name=name, hp=hp, attack=attack, defense=defense, accuracy=accuracy, evasion=evasion, crit=crit, color=color, brace=False)
 
 def spawn(wave):
     stat_scale = 1 + 0.03 * (wave - 1)
@@ -117,7 +117,7 @@ def take_turn(game, action):
 
 def bot():
     game = new_game
-    while not game["game over"];
+    while not game["game over"]:
         low_health = game["hero"]["hp"] < 30
         take_turn(game, "heal" if low_health and game["potions"] else "attack")
     return game["wave"]
@@ -134,7 +134,7 @@ ENEMY_POSITION = (540, 130)
 
 def load_sprite(game):
     try:
-        image = pygame.image.load(f"art/{name.lower()}.png").convert_alpha()
+        image = pygame.image.load(f"art/{game.lower()}.png").convert_alpha()
         return pygame.transform.scale(image, SPRITE_SIZE)
     except (FileNotFoundError, pygame.error):
         return None
@@ -167,14 +167,46 @@ def main():
         pygame.display.set_caption("RNG Battle")
         resoution = (800, 600)
         screen = pygame.display.set_mode(resoution)
-        art = {n: load(n) for n in ["Hero", ENEMY_TYPES]}
+        clock = pygame.time.Clock()
+        font = pygame.font.SysFont(None, 28)
+
+        sprites = {name: load_sprite(name) for name in ["Hero", *ENEMY_TYPES]}
+        keys_to_actions = {pygame.K_1: "attack", pygame.K_2: "defend", pygame.K_3: "heal"}
+        game = new_game()
         running = True
         while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
+                if event.type == pygame.K_ESCAPE:
+                    return
+                if game["game_over"] and event.key == pygame.K_r:
+                    game = new_game()
+                elif not game["game_over"] and event.key in keys_to_actions:
+                    take_turn(game, keys_to_actions[event.key])
+            hero = game["hero"]
+            enemy = game["enemies"][0]
+            screen.fill((14, 15, 20))
+            draw_fighter(screen, hero, sprites, HERO_POSITION)
+            draw_fighter(screen, enemy, sprites, ENEMY_POSITION)
+
+            draw_text(screen, font, f"Wave {game['wave']}   Kills {game['kills']}   "
+                                f"Enemies left {len(game['enemies'])} ({enemy['name']})", (20, 15))
+        draw_text(screen, font, f"[1] Attack  [2] Defend  [3] Heal ({game['potions']})   "
+                                f"ATK {hero['attack']}  DEF {hero['defense']}  "
+                                f"HP {hero['hp']}/{hero['max_hp']}", (20, 43))
+        for line_number, message in enumerate(game["log"][-6:]):    # last 6 messages
+            draw_text(screen, font, message, (20, 430 + line_number * 24))
+        if game["game_over"]:
+            draw_text(screen, font, "YOU FELL - press R to restart", (270, 300))
+
+        pygame.display.flip()
+        clock.tick(60)
         pygame.quit()
 
 
 if __name__ == "__main__":
-    main()
+    if "sim" in sys.argv:
+        balance_test()
+    else:
+        main()
