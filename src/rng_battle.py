@@ -4,9 +4,9 @@ import math
 import sys
 
 ENEMY_TYPES = { 
-    "Skeleton": dict(cost=1, hp=22, attack=5, defense=1, accuracy=0.90, evasion=0.10, crit=0.10, color=(255, 255, 255), wave=1),
-    "Wizard": dict(cost=3, hp=26, attack=12, defense=1, accuracy=0.95, evasion=0.15, crit=0.15, color=(0, 0, 255), wave=3),
-    "Orc":  dict(cost=4, hp=70, attack=11, defense=3, accuracy=0.80, evasion=0.00, crit=0.08, color=(0, 255, 0), wave=5),
+    "Skeleton": dict(cost=1, hp=22, attack=5, defense=1, accuracy=0.90, evasion=0.10, crit=0.10, color=(255, 255, 255), first_wave=1),
+    "Wizard": dict(cost=3, hp=26, attack=12, defense=1, accuracy=0.95, evasion=0.15, crit=0.15, color=(0, 0, 255), first_wave=3),
+    "Orc":  dict(cost=4, hp=70, attack=11, defense=3, accuracy=0.80, evasion=0.00, crit=0.08, color=(0, 255, 0), first_wave=5),
 }
 UPGRADES = {"attack": 2, "max_hp": 12, "defense": 1}
 
@@ -52,7 +52,7 @@ def attack(attacker, target):
         damage *= CRIT_MULTIPLIER
 
     armor = target["defense"] * (2 if target["defending"] else 1)
-    damage = max(a, round(damage - armor))
+    damage = max(1, round(damage - armor))
 
     target["hp"] = max(0, target["hp"] - damage)
 
@@ -60,7 +60,7 @@ def attack(attacker, target):
     return f"{attacker['name']} {verb} {target['name']} for {damage}"
 
 def drink_potion(game):
-    hero = game
+    hero = game["hero"]
     if game["potions"] < 1 or hero["hp"] == hero["max_hp"]:
         return False
     game["potions"] -= 1
@@ -117,7 +117,7 @@ def take_turn(game, action):
         enemy_turn(game)
 
 def bot():
-    game = new_game
+    game = new_game()
     while not game["game over"]:
         low_health = game["hero"]["hp"] < 30
         take_turn(game, "heal" if low_health and game["potions"] else "attack")
@@ -193,7 +193,7 @@ def main():
 
             draw_text(screen, font, f"Wave {game['wave']}   Kills {game['kills']}   "
                                 f"Enemies left {len(game['enemies'])} ({enemy['name']})", (20, 15))
-        draw_text(screen, font, f"[1] Attack  [2] Defend  [3] Heal ({game['potions']})   "
+            draw_text(screen, font, f"[1] Attack  [2] Defend  [3] Heal ({game['potions']})   "
                                 f"ATK {hero['attack']}  DEF {hero['defense']}  "
                                 f"HP {hero['hp']}/{hero['max_hp']}", (20, 43))
         for line_number, message in enumerate(game["log"][-6:]):    # last 6 messages
