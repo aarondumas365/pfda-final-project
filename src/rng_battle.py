@@ -36,6 +36,10 @@ def spawn(wave):
         stats = available[name]
         budget -= stats["cost"]
 
+        enemies.append(fighter(name, round(stats["hp"] * stat_scale), round(stats["attack"] * stat_scale), 
+                               round(stats["defense"] * stat_scale), stats["accuracy"], stats["evasion"],
+                               stats["crit"], stats["color"]))
+
 def new_game():
     hero = fighter("Hero", 100, 12, 2, 0.92, 0.08, 0.12, (240, 210, 90))
     return dict(wave=1, hero=hero, potions=3, enemies=spawn(1), log=[], kills=0, game_over=False)
