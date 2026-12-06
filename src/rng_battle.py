@@ -128,6 +128,38 @@ def balance_test():
     print("median wave:", waves_reached[1000],
           "| bottom 10%:", waves_reached[200], "| top 10%:", waves_reached[1800])
 
+SPRITE_SIZE = (160, 220)
+HERO_POSITION = (100, 130)
+ENEMY_POSITION = (540, 130)
+
+def load_sprite(game):
+    try:
+        image = pygame.image.load(f"art/{name.lower()}.png").convert_alpha()
+        return pygame.transform.scale(image, SPRITE_SIZE)
+    except (FileNotFoundError, pygame.error):
+        return None
+
+def draw_fighter(screen, fighter, sprites, position):
+    x, y = position
+    sprite = sprites.get(fighter["name"])
+    if sprite:
+        screen.blit(sprite, (x, y))
+    else:
+        pygame.draw.rect(screen, fighter["color"], (x, y, *SPRITE_SIZE))
+        
+    if fighter["defending"]:
+        pygame.draw.rect(screen, (120, 180, 255), (x - 6, y -6, 172, 232), 3)
+
+    bar_y = y + 230
+    health_fraction = fighter["hp"] / fighter["max_hp"]
+    pygame.draw.rect(screen, (80, 30, 30), (x, bar_y, 160, 14))
+
+    pygame.draw.rect(screen, (80, 200, 100), (x, bar_y, 160 * health_fraction, 14))
+    
+
+def draw_text(screen, font, text, position):
+    screen.blit(font.render(text, True, (230, 230, 240)), position)
+
     
 
 def main():
