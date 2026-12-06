@@ -137,9 +137,9 @@ SPRITE_SIZE = (160, 220)
 HERO_POSITION = (100, 130)
 ENEMY_POSITION = (540, 130)
 
-def load_sprite(game):
+def load_sprite(name):
     try:
-        image = pygame.image.load(f"art/{game.lower()}.png").convert_alpha()
+        image = pygame.image.load(f"art/{name.lower()}.png").convert_alpha()
         return pygame.transform.scale(image, SPRITE_SIZE)
     except (FileNotFoundError, pygame.error):
         return None
@@ -208,7 +208,7 @@ def main():
 
             pygame.display.flip()
             clock.tick(60)
-            
+
         pygame.quit()
 
 
