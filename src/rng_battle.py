@@ -184,6 +184,7 @@ def main():
         clock = pygame.time.Clock()
         font = pygame.font.SysFont(None, 28)
         scene = load_background()
+        fullscreen = False
 
         sprites = {name: load_sprite(name) for name in ["Hero", *ENEMY_TYPES]}
         keys_to_actions = {pygame.K_1: "attack", pygame.K_2: "defend", pygame.K_3: "heal"}
@@ -200,6 +201,12 @@ def main():
                         game = new_game()
                     elif not game["game_over"] and event.key in keys_to_actions:
                         take_turn(game, keys_to_actions[event.key])
+                    elif event.key == pygame.K_F11:
+                     pygame.display.toggle_fullscreen()
+                     fullscreen = not fullscreen
+                    elif event.key == pygame.K_ESCAPE and fullscreen:
+                        pygame.display.toggle_fullscreen()
+                        fullscreen = False
             hero = game["hero"]
             enemy = game["enemies"][0]
             screen.fill((14, 15, 20))
@@ -216,7 +223,7 @@ def main():
             for line_number, message in enumerate(game["log"][-6:]):
                 draw_text(screen, font, message, (20, 430 + line_number * 24))
             if game["game_over"]:
-                draw_text(screen, font, "YOU FELL - press R to restart", (270, 300))
+                draw_text(screen, font, "DEFEAT - press R to restart", (270, 300))
 
             pygame.display.flip()
             clock.tick(60)
